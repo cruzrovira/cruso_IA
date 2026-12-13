@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA para docentes: herramienta interactiva</title>
+<meta name="claude:search" content="Herramienta interactiva para una capacitación docente sobre cómo escribir prompts de IA. Recorre bloques de planificación, contenido, cuestionarios, infografías y rúbricas: cada uno muestra el prompt de ejemplo, su resultado y una plantilla que se rellena y se copia. Incluye un cuestionario jugable, una rúbrica que calcula la nota y un generador de prompts. Estilo de presentación con un menú lateral que se puede ocultar y colores por bloque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F3,#14161B);--card:light-dark(#FFFFFE,#1E222A);--ink:light-dark(#1F2937,#ECEDEF);--body:light-dark(#465162,#C3C8D0);--muted:light-dark(#5B6472,#9AA1AC);--line:light-dark(#DCDDD8,#2E333D);--soft:light-dark(#EFEFEA,#252A33);--red:#B00020;--blue:#1E4E8C;--teal:#0F766E;--purple:#5B2A86;--ochre:#8A5A00;--green:#15803D;--code:#1F2937;--c:var(--red)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.1;margin:0}p{margin:0}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #FFB020;outline-offset:2px}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:30;background:var(--red);color:#FFFFFE;display:flex;align-items:center;gap:14px;padding:10px 18px}
+.top .brand{display:flex;align-items:center;gap:12px;flex:1}
+.top .logo{background:#FFFFFE;border-radius:8px;padding:5px 8px;display:flex}
+.top .logo img{height:26px;width:auto}
+.top h1{font-size:17px;font-weight:700}
+.top small{display:block;font-size:13px;color:#FBE3E7}
+.tbtn{background:rgba(255,255,255,.14);color:#FFFFFE;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;min-height:44px}
+.tbtn[aria-pressed=true]{background:#FFFFFE;color:var(--red)}
+.tbtn.menu{display:flex;align-items:center;gap:8px}
+@media(max-width:600px){.top small{display:none}.top h1{font-size:15px}.tbtn{padding:8px 10px;font-size:13px}#menuLbl{display:none}}
+</style>
+<header class="top">
+<button class="tbtn menu" id="menuBtn" aria-expanded="true" aria-controls="nav" title="Ocultar o mostrar el menú (tecla M)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span id="menuLbl">Ocultar menú</span></button>
+<div class="brand"><span class="logo"><img src="img/logo-itca.png" alt="ITCA-FEPADE"></span><div><h1>IA para docentes: el arte de pedir bien</h1><small>Capacitación docente · ITCA-FEPADE Regional La Unión · 2026</small></div></div>
+<button class="tbtn" id="notesBtn" aria-pressed="false" aria-controls="notes">Notas del facilitador</button>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:calc(100vh - 140px)}
+#nav{background:var(--card);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:64px;height:calc(100vh - 128px);overflow-y:auto}
+#nav .grp{font-size:13px;font-weight:700;color:var(--muted);padding:12px 10px 4px}
+#nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;min-height:44px}
+#nav a i{width:10px;height:10px;border-radius:50%;background:var(--dot);flex:none}
+#nav a:hover{background:var(--soft)}
+#nav a[aria-current=page]{background:var(--dot);color:#FFFFFE;font-weight:700}
+#nav a[aria-current=page] i{background:#FFFFFE}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#nav{position:sticky;top:64px;z-index:20;height:auto;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:6px}#nav .grp{display:none}#nav a{flex:none;font-size:14px;padding:8px 12px}}
+.wrap.closed{grid-template-columns:minmax(0,1fr)}.wrap.closed #nav{display:none}
+#stage{padding:28px clamp(16px,4vw,48px) 40px;max-width:1240px;width:100%;margin-inline:auto}
+</style>
+<div class="wrap">
+<nav id="nav" aria-label="Módulos de la capacitación"></nav>
+<main id="stage" tabindex="-1"><p>Cargando la herramienta…</p></main>
+</div>
+
+<style>
+.pager{position:sticky;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 18px}
+.pager .mid{flex:1;display:flex;flex-direction:column;gap:6px;align-items:center}
+.pager .bar{width:100%;max-width:520px;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.pager .bar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.pager .lbl{font-size:13px;color:var(--muted);text-align:center}
+.pbtn{min-height:44px;border-radius:10px;padding:9px 18px;font-weight:700;font-size:15px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.pbtn.next{background:var(--c);border-color:var(--c);color:#FFFFFE}
+.pbtn:disabled{opacity:.4;cursor:default}
+#notes{position:fixed;left:0;right:0;bottom:66px;z-index:40;background:#1F2937;color:#E5E7EB;border-top:4px solid var(--c);padding:18px clamp(16px,4vw,48px);font-size:16px;max-height:40vh;overflow:auto}
+#notes h4{font-size:14px;color:#FFD166;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1F2937;color:#FFFFFE;padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+<footer class="pager">
+<button class="pbtn" id="prev">← Anterior</button>
+<div class="mid"><div class="bar"><i id="prog"></i></div><span class="lbl" id="plbl"></span></div>
+<button class="pbtn next" id="next">Siguiente →</button>
+</footer>
+<aside id="notes" hidden aria-live="polite"><h4>Notas del facilitador</h4><p id="noteTxt"></p></aside>
+<div id="toast" role="status"></div>
+
+<style>
+.head{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.tag{align-self:flex-start;background:var(--c);color:#FFFFFE;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px}
+.head h2{font-size:clamp(28px,4vw,44px);font-weight:800;letter-spacing:-.01em}
+.head p{color:var(--body);font-size:17px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--body)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:20px}
+.tabs button{border:0;background:none;color:var(--muted);font-weight:700;font-size:16px;padding:12px 16px;min-height:44px;border-bottom:4px solid transparent;margin-bottom:-2px;display:flex;align-items:center;gap:8px}
+.tabs button b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--ink);font-size:14px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--c)}
+.tabs button[aria-selected=true] b{background:var(--c);color:#FFFFFE}
+.prompt{background:var(--code);color:#E5E7EB;border-radius:14px;padding:22px;font:15px/1.7 'JetBrains Mono',ui-monospace,monospace;white-space:pre-wrap}
+.seg{border-radius:4px;cursor:pointer;padding:1px 0;transition:background .15s}
+.seg:hover,.seg.on{background:rgba(255,255,255,.12)}
+.s-r{color:#FF9DB0}.s-t{color:#9CC3FF}.s-c{color:#5EE0C8}.s-f{color:#F9D068}.s-x{color:#E5E7EB}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;min-height:40px;display:flex;align-items:center;gap:8px}
+.legend button i{width:12px;height:12px;border-radius:50%}
+.explain{margin-top:12px;border-radius:12px;padding:14px 16px;background:var(--soft);color:var(--body);min-height:52px}
+.explain b{color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:44px;border-radius:10px;padding:9px 16px;font-weight:700;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--c);border-color:var(--c);color:#FFFFFE}
+.note{font-size:14px;color:var(--muted);font-style:italic;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-weight:700}
+.callout{border-radius:12px;padding:14px 18px;background:light-dark(#FBE9EC,#3A1820);color:light-dark(#7A0016,#FFC9D2);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:stretch;margin-bottom:24px}
+.hero .main{background:var(--red);color:#FFFFFE;border-radius:18px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.hero .main h2{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.05}
+.hero .main p{color:#FBE3E7;font-size:18px}
+.logos{display:flex;gap:12px;flex-wrap:wrap;background:#FFFFFE;border-radius:12px;padding:10px 14px;align-items:center;align-self:flex-start}
+.logos img{height:38px;width:auto}
+.how{display:flex;flex-direction:column;gap:12px}
+.how .step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.how .step b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#FFFFFE;flex:none;font-size:17px}
+.route a{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-top:6px solid var(--k);border-radius:14px;padding:18px;min-height:44px}
+.route a:hover{box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.route span{font-size:13px;font-weight:700;color:var(--k)}
+.route strong{font-size:18px}
+.route em{font-style:normal;color:var(--body);font-size:15px}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.builder{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px}
+@media(max-width:800px){.builder{grid-template-columns:minmax(0,1fr)}}
+.tog{display:flex;flex-direction:column;gap:10px}
+.tog label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.tog label:has(input:checked){border-color:var(--k)}
+.tog input{width:22px;height:22px;accent-color:var(--k);flex:none;margin-top:2px}
+.tog b{display:block}.tog small{color:var(--muted);font-size:14px}
+.meter{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.meter .track{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+.meter .track i{display:block;height:100%;transition:width .3s,background .3s}
+.flip{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.flip p.q{font-size:18px;font-weight:700;color:var(--ink)}
+.flip .ans{border-radius:10px;padding:12px 14px;font-size:15px}
+.flip .ans.si{background:light-dark(#E6F4EA,#163322);color:light-dark(#14532D,#A7E3B9)}
+.flip .ans.no{background:light-dark(#FBE9EC,#3A1820);color:light-dark(#7A0016,#FFC9D2)}
+.flip .ans.mid{background:light-dark(#FDF1DC,#3A2C12);color:light-dark(#6B4500,#F6D59A)}
+</style>
+
+<style>
+.res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.res .lbl{font-size:13px;font-weight:700;color:var(--c)}
+.formula{display:flex;flex-wrap:wrap;gap:8px}
+.formula button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:700;min-height:44px}
+.formula button[aria-pressed=true]{border-color:var(--k);background:var(--k);color:#FFFFFE}
+.sent{font-size:19px;line-height:1.6}
+.sent mark{background:none;color:inherit;border-radius:4px;padding:0 2px;transition:background .2s}
+.sent mark.on{background:var(--k);color:#FFFFFE}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:800px){.vs{grid-template-columns:minmax(0,1fr)}}
+.quiz{display:flex;flex-direction:column;gap:14px}
+.quiz .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;font-weight:600}
+.quiz h3{font-size:21px;line-height:1.3}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px}
+.opt[aria-pressed=true]{border-color:var(--teal)}
+.opt.good{border-color:var(--green);background:light-dark(#E6F4EA,#163322)}
+.opt.bad{border-color:var(--red);background:light-dark(#FBE9EC,#3A1820)}
+.opt .fb{display:block;font-size:14px;color:var(--body);margin-top:4px}
+.opt .k{font-weight:800;flex:none}
+.stage3{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:800px){.stage3{grid-template-columns:minmax(0,1fr)}}
+.stage3 img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#F7F6F2}
+.etapa{border-left:0;border-radius:12px;padding:16px;background:var(--soft);display:flex;flex-direction:column;gap:6px;opacity:.45;transition:opacity .25s}
+.etapa.on{opacity:1;background:var(--card);box-shadow:inset 0 0 0 2px var(--k)}
+.etapa h4{font-size:18px;color:var(--k)}
+.etapa li{color:var(--body)}
+.rub td button{width:100%;text-align:left;border:2px solid transparent;background:none;color:var(--body);border-radius:8px;padding:6px;font-size:14px;line-height:1.45;min-height:44px}
+.rub td button[aria-pressed=true]{border-color:var(--ochre);background:light-dark(#FDF1DC,#3A2C12);color:var(--ink)}
+.score{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.score .big{font-size:44px;font-weight:800;color:var(--ochre);line-height:1}
+</style>
+
+<style>
+.gen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media(max-width:900px){.gen{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--ink)}
+.form input,.form select,.form textarea{font:16px Inter,system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;width:100%}
+.form textarea{min-height:90px;resize:vertical}
+.out{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px}
+.out .prompt .ph{color:#FFD166;font-weight:700;text-decoration:underline}
+.out .prompt .fv{color:#FFFFFE;background:rgba(94,224,200,.18);border-radius:3px}
+.chk{display:flex;flex-direction:column;gap:8px}
+.chk label{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--body);cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--green);margin-top:2px}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pick button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;min-height:44px}
+.pick button[aria-pressed=true]{border-color:var(--k);background:var(--k);color:#FFFFFE}
+.dlg{position:fixed;inset:0;background:rgba(10,12,16,.6);display:grid;place-items:center;z-index:70;padding:16px}
+.dlg .box{background:var(--card);border-radius:16px;padding:20px;max-width:720px;width:100%;display:flex;flex-direction:column;gap:12px}
+.dlg textarea{width:100%;min-height:240px;font:14px/1.6 'JetBrains Mono',monospace;border-radius:10px;border:1px solid var(--line);padding:12px;background:var(--bg);color:var(--ink)}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL={red:'#B00020',blue:'#1E4E8C',teal:'#0F766E',purple:'#5B2A86',ochre:'#8A5A00',green:'#15803D'};
+
+const MODS=[
+{id:'inicio',grp:'Introducción',t:'Inicio',c:'red'},
+{id:'prompt',grp:'Introducción',t:'Anatomía del prompt',c:'red'},
+{id:'evidencia',grp:'Introducción',t:'Qué dice la evidencia',c:'red'},
+{id:'resultados',grp:'Bloque 1 · Planificación',t:'Resultados de aprendizaje',c:'red'},
+{id:'plan',grp:'Bloque 1 · Planificación',t:'Plan de clase',c:'red'},
+{id:'contenido',grp:'Bloque 2 · Contenido',t:'Del prompt vago al completo',c:'blue'},
+{id:'cuestionario',grp:'Bloque 3 · Interactividad',t:'Cuestionario interactivo',c:'teal'},
+{id:'infografia',grp:'Bloque 4 · Infografías',t:'Infografía en tres etapas',c:'purple'},
+{id:'rubrica',grp:'Bloque 5 · Evaluación',t:'Rúbrica de evaluación',c:'ochre'},
+{id:'generador',grp:'Taller',t:'Generador de prompts',c:'green'},
+{id:'cierre',grp:'Taller',t:'Uso responsable y fuentes',c:'red'}];
+
+const NOTES={
+inicio:'Bienvenida. Explique la dinámica que se repite en cada bloque: primero se lee el prompt de ejemplo, luego se ve el resultado y al final cada docente adapta la plantilla con sus propios datos. Todo funciona con planes gratuitos de cualquier asistente.',
+prompt:'Active y desactive las piezas para que el grupo vea cómo cambia el prompt. Mensaje clave: tarea, contexto y formato marcan la diferencia; el rol es opcional.',
+evidencia:'Pida al grupo que vote antes de revelar cada tarjeta. Los estudios de Wharton miden exactitud en preguntas de opción múltiple, no la calidad de un plan de clase: son indicios, no reglas absolutas.',
+resultados:'Lea el prompt tocando cada color para explicar su función. En el resultado, use los botones de la fórmula para mostrar dónde está cada pieza del resultado de aprendizaje.',
+plan:'Revise con el grupo que los tiempos sumen la duración real: 15 + 60 + 15 = 90 minutos. Pedido de seguimiento útil: “Agrega una actividad para quienes terminen antes”.',
+contenido:'Ejecute ambos prompts en vivo en la herramienta gratuita del grupo. La diferencia no es la herramienta, es la instrucción.',
+cuestionario:'Juegue el cuestionario con el grupo proyectado: elijan juntos y lean la retroalimentación. Así se vive lo que experimentarán sus estudiantes.',
+infografia:'Use los botones antes, durante y resultado para revelar la infografía por partes. Pregunte: “¿Les pasa esto en casa?” antes de mostrar las acciones.',
+rubrica:'Pida a un voluntario que describa una exposición imaginaria y califiquen juntos tocando las celdas. Observe cómo los descriptores con cantidades reducen las discusiones.',
+generador:'Momento del taller: cada docente elige una plantilla, llena los campos con su clase, copia el prompt y lo prueba en su asistente. Después lo mejora con dos pedidos de seguimiento.',
+cierre:'Cierre recogiendo una idea por equipo: ¿qué prompt usarán la próxima semana? Recuerde que las herramientas cambian; la estructura del prompt y la revisión docente se mantienen.'};
+
+const EXPL={r:'<b>Rol (opcional):</b> desde qué perspectiva responde. Orienta el tono, pero los estudios no muestran que mejore la exactitud.',t:'<b>Tarea:</b> qué debe hacer, empezando con un verbo. Es la pieza más importante.',c:'<b>Contexto:</b> lo que la IA no sabe: estudiantes, nivel, tiempo, recursos y su propio material.',f:'<b>Formato:</b> cómo quiere recibirlo: tabla, extensión, número de elementos, restricciones.'};
+
+/* ---------- TEMPLATES ---------- */
+const TPL={
+ra:{n:'Resultados de aprendizaje',c:'red',mod:'resultados',
+f:[['num','Número de resultados','2'],['min','Duración de la sesión (minutos)','100'],['tema','Tema de la sesión','contaminación por residuos sólidos'],['anio','Año o ciclo','primer año'],['carrera','Carrera','técnica en Gestión Ambiental'],['previos','Conocimientos previos','los tipos de residuos sólidos'],['comp','Competencia del módulo','diagnosticar problemas ambientales de su entorno'],['recursos','Recursos disponibles','campus, guantes, balanza y hoja de registro'],['bloom','Nivel de Bloom','el primero de nivel aplicar y el segundo de nivel crear']],
+s:[['r','Actúa como docente de educación superior con experiencia en diseño curricular por competencias.'],['t','\n\nTarea: redacta {num} resultados de aprendizaje orientados a la acción para una sesión de {min} minutos.'],['c','\n\nContexto: tema: {tema}; estudiantes de {anio} de la carrera {carrera}; ya saben {previos}; competencia del módulo: {comp}; recursos: {recursos}.'],['f','\n\nFormato: estructura verbo + objeto + condición + finalidad, en una sola oración; un solo verbo en infinitivo, observable y medible (no uses comprender, conocer, saber ni entender); {bloom}; alcanzables en el tiempo de la sesión. Después, una tabla con verbo, objeto, condición, finalidad y evidencia de aprendizaje. Si falta un dato, haz una suposición razonable y menciónala al final.']],
+chk:['Cada resultado tiene un solo verbo observable.','La condición dice con qué recursos o en qué situación.','La finalidad expresa un propósito real.','Se puede lograr y evidenciar en el tiempo de la sesión.','Tiene una evidencia concreta.']},
+plan:{n:'Plan de clase',c:'red',mod:'plan',
+f:[['min','Duración (minutos)','90'],['tema','Tema','la contaminación por plásticos en nuestra comunidad'],['n','Número de estudiantes','30'],['anio','Año o ciclo','primer año'],['carrera','Carrera','técnica en Gestión Ambiental'],['lugar','Espacio','un aula con proyector'],['recursos','Recursos y limitaciones','proyector; no todos tienen internet en el celular'],['ra','Resultado de aprendizaje','proponer tres acciones para reducir el uso de plásticos en su casa o institución']],
+s:[['r','Actúa como docente con enfoque de aprendizaje activo.'],['t','\n\nTarea: diseña un plan de clase de {min} minutos sobre {tema}.'],['c','\n\nContexto: para {n} estudiantes de {anio} de la carrera {carrera}, en {lugar}. Recursos: {recursos}. Resultado de aprendizaje: {ra}.'],['f','\n\nFormato: inicio, desarrollo y cierre, cada momento con su tiempo, sumando {min} minutos; recursos de cada momento; una evaluación formativa breve que demuestre el resultado de aprendizaje. Entrégalo en una tabla.']],
+chk:['Los tiempos suman la duración real.','La evaluación demuestra el resultado de aprendizaje.','Las actividades son posibles con sus recursos reales.','Está alineado con el programa oficial.']},
+general:{n:'Contenido (plantilla general)',c:'blue',mod:'contenido',
+f:[['rol','Rol','docente que explica a estudiantes de primer año'],['tarea','Verbo + tarea','Explica qué son los microplásticos'],['material','Material de partida (opcional)','mi resumen de la clase sobre residuos'],['contexto','Para quién y en qué condiciones','estudiantes de primer año, clase de 90 minutos con proyector'],['formato','Formato de entrega','máximo 150 palabras, una comparación de la vida diaria y una pregunta de comprobación, sin cifras']],
+s:[['r','Actúa como {rol}.'],['t',' {tarea}'],['c',' a partir de este material: {material}. Es para {contexto}.'],['f',' Entrégalo así: {formato}. Si no estás seguro de un dato, márcalo como DATO A VERIFICAR.']],
+chk:['Tiene una tarea con verbo.','Incluye contexto de sus estudiantes.','Pide un formato concreto.','Pegó su propio material, sin datos personales de estudiantes.']},
+quiz:{n:'Cuestionario interactivo',c:'teal',mod:'cuestionario',
+f:[['num','Número de preguntas','6'],['momento','Momento de la clase','al cierre'],['tema','Tema','contaminación por residuos sólidos'],['anio','Año o ciclo','primer año'],['carrera','Carrera','técnica en Gestión Ambiental'],['ra','Resultado de aprendizaje','clasificar los residuos sólidos de una muestra del campus'],['herr','Herramienta','Kahoot gratuito (una respuesta correcta) y Google Forms'],['cont','Contenido de la clase (pegue su resumen)','Los residuos se clasifican en orgánicos, reciclables y peligrosos…','area'],['na','Preguntas con una respuesta correcta','4'],['nb','Preguntas con varias correctas (solo Forms)','2']],
+s:[['r','Actúa como docente de educación superior con experiencia en evaluación formativa.'],['t','\n\nTarea: crea un cuestionario interactivo de {num} preguntas para usar {momento} de la clase, con retroalimentación inmediata.'],['c','\n\nContexto: tema: {tema}; estudiantes de {anio} de la carrera {carrera}; resultado de aprendizaje: {ra}; herramienta: {herr}. Basa las preguntas únicamente en este contenido: “{cont}”.'],['f','\n\nFormato: {na} preguntas con una respuesta correcta y {nb} con varias correctas; 4 opciones; preguntas de máximo 120 caracteres y opciones de 75; distractores basados en errores comunes, sin “todas las anteriores”; una retroalimentación de una oración por opción; tiempo sugerido de 20, 30 o 60 segundos. Si el contenido no alcanza, dímelo en lugar de inventar.']],
+chk:['Cada respuesta correcta está respaldada por el contenido de la clase.','Los distractores son plausibles.','La retroalimentación explica el porqué.','Respeta los límites de la herramienta.']},
+info:{n:'Infografía',c:'purple',mod:'infografia',
+f:[['orient','Orientación','vertical'],['tema','Tema','cómo reducir la basura plástica en casa'],['publico','Público','estudiantes de primer año y sus familias'],['leng','Nivel de lenguaje','sencillo, sin tecnicismos'],['uso','Uso','proyectar en clase y compartir por celular'],['msg','Mensaje central','pequeños cambios diarios reducen la basura plástica'],['mat','Material de partida (opcional)','información general ampliamente aceptada','area'],['a','Puntos en “antes”','3'],['d','Puntos en “durante”','4'],['rr','Puntos en “resultado final”','4']],
+s:[['r','Actúa como diseñador gráfico educativo.'],['t','\n\nTarea: prepara el contenido de una infografía {orient} sobre {tema}, organizada en tres etapas: antes, durante y resultado final.'],['c','\n\nContexto: público: {publico}; lenguaje {leng}; uso: {uso}; mensaje central: {msg}. Basa el contenido en: “{mat}”. No inventes cifras: si hace falta un dato, escribe DATO A VERIFICAR.'],['f','\n\nFormato: título de máximo 7 palabras; {a} puntos en antes, {d} en durante y {rr} en resultado final; frases de máximo 15 palabras; un ícono por punto; 3 colores en hexadecimal con buen contraste; un llamado a la acción. Entrégalo en una tabla: etapa, subtítulo, frase, ícono y color.']],
+chk:['Se distinguen las tres etapas.','Cada punto tiene 15 palabras o menos.','No hay cifras sin fuente.','Ortografía y tildes revisadas.']},
+rub:{n:'Rúbrica',c:'ochre',mod:'rubrica',
+f:[['act','Actividad o producto','la exposición oral de un proyecto'],['tema','Tema','un problema ambiental de la comunidad'],['anio','Año o ciclo','primer año'],['carrera','Carrera','técnica en Gestión Ambiental'],['ra','Resultado de aprendizaje','explicar un problema ambiental y proponer una solución'],['modo','Modalidad','en equipos de 3 o 4'],['dur','Duración o extensión','10 minutos'],['cond','Condiciones','con diapositivas o cartel y 3 preguntas por equipo'],['uso','Uso','autoevaluación antes de exponer y calificación'],['crit','Criterios','dominio del tema, organización, recursos visuales y respuesta a preguntas'],['niv','Niveles','Excelente (4), Muy bueno (3), Bueno (2), Necesita mejorar (1)'],['tot','Puntaje total','16'],['esc','Escala de nota','0 a 10']],
+s:[['r','Actúa como especialista en evaluación por competencias.'],['t','\n\nTarea: crea una rúbrica analítica para evaluar {act} sobre {tema}.'],['c','\n\nContexto: estudiantes de {anio} de la carrera {carrera}; resultado de aprendizaje: {ra}; actividad {modo}, de {dur}, {cond}; uso: {uso}.'],['f','\n\nFormato: criterios: {crit}; niveles: {niv}; total: {tot} puntos. Descriptores observables y medibles, sin palabras vagas (adecuado, bueno, a veces); los mismos aspectos en cada nivel; lenguaje que entienda un estudiante. Tabla y conversión a nota de {esc}. Si un criterio mezcla dos aspectos, avísame.']],
+chk:['Cada criterio evalúa un solo aspecto.','Los descriptores dicen qué se observa, con cantidades.','No hay palabras vagas.','Dos docentes darían el mismo nivel al mismo trabajo.']}};
+
+/* example prompts (fully filled) */
+const exPrompt=k=>TPL[k].s.map(([c,t])=>[c,t.replace(/\{(\w+)\}/g,(_,f)=>TPL[k].f.find(x=>x[0]===f)[2])]);
+
+function promptBox(segs){
+ return `<div class="prompt" aria-label="Prompt de ejemplo">${segs.map(([c,t])=>`<span class="seg s-${c}" data-k="${c}" tabindex="0" role="button">${esc(t)}</span>`).join('')}</div>
+ <div class="legend">${[['r','Rol','#FF9DB0'],['t','Tarea','#9CC3FF'],['c','Contexto','#5EE0C8'],['f','Formato','#F9D068']].map(([k,l,col])=>`<button data-k="${k}"><i style="background:${col}"></i>${l}</button>`).join('')}<button data-copy="1">Copiar este prompt</button></div>
+ <div class="explain" aria-live="polite">Toque una parte del prompt o un color para ver para qué sirve.</div>`;}
+
+function bindPrompt(root,segs){
+ const ex=root.querySelector('.explain');
+ const show=k=>{root.querySelectorAll('.seg').forEach(s=>s.classList.toggle('on',s.dataset.k===k));ex.innerHTML=EXPL[k]};
+ root.querySelectorAll('.seg').forEach(s=>{s.onclick=()=>show(s.dataset.k);s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(s.dataset.k)}}});
+ root.querySelectorAll('.legend button[data-k]').forEach(b=>b.onclick=()=>show(b.dataset.k));
+ const cb=root.querySelector('[data-copy]');if(cb)cb.onclick=()=>copyText(segs.map(s=>s[1]).join(''));}
+
+/* ---------- COPY / TOAST ---------- */
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+async function copyText(txt){
+ try{await navigator.clipboard.writeText(txt);toast('Prompt copiado. Péguelo en su asistente de IA.');return}catch(e){}
+ try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(ok){toast('Prompt copiado. Péguelo en su asistente de IA.');return}}catch(e){}
+ const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Copiar prompt"><h3>Copie el prompt</h3><p class="note">Su navegador no permitió copiar automáticamente. El texto ya está seleccionado: use Ctrl+C (o mantenga presionado en el celular).</p><textarea readonly>${esc(txt)}</textarea><div class="row"><button class="btn pri">Cerrar</button></div></div>`;
+ document.body.appendChild(d);const ta=d.querySelector('textarea');ta.focus();ta.select();d.querySelector('button').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};}
+
+/* ---------- MODULE SHELL with 3 tabs ---------- */
+function head(m,lead){return `<div class="head"><span class="tag">${esc(m.grp)}</span><h2>${esc(m.t)}</h2>${lead?`<p>${lead}</p>`:''}</div>`}
+function tabbed(m,lead,parts){
+ return head(m,lead)+`<div class="tabs" role="tablist">${parts.map((p,i)=>`<button role="tab" id="tb${i}" aria-selected="${i===0}" aria-controls="tp${i}"><b>${i+1}</b>${p[0]}</button>`).join('')}</div>`+parts.map((p,i)=>`<section role="tabpanel" id="tp${i}" aria-labelledby="tb${i}" ${i?'hidden':''}>${p[1]}</section>`).join('');}
+function bindTabs(root){
+ const bs=[...root.querySelectorAll('[role=tab]')];
+ const sel=i=>{bs.forEach((b,j)=>{b.setAttribute('aria-selected',j===i);root.querySelector('#tp'+j).hidden=j!==i})};
+ bs.forEach((b,i)=>{b.onclick=()=>sel(i);b.onkeydown=e=>{if(e.key==='ArrowRight'){e.stopPropagation();sel(Math.min(i+1,bs.length-1));bs[Math.min(i+1,bs.length-1)].focus()}if(e.key==='ArrowLeft'){e.stopPropagation();sel(Math.max(i-1,0));bs[Math.max(i-1,0)].focus()}}});
+ return sel;}
+
+/* ---------- GENERATOR ---------- */
+function loadDraft(k){try{return JSON.parse(localStorage.getItem('iadoc-'+k)||'{}')}catch(e){return{}}}
+function saveDraft(k,v){try{localStorage.setItem('iadoc-'+k,JSON.stringify(v))}catch(e){}}
+function genHTML(k){
+ const T=TPL[k];
+ return `<div class="gen" data-tpl="${k}" style="--k:${COL[T.c]}">
+ <form class="form card" onsubmit="return false" aria-label="Datos de su clase">
+ <h3>Escriba los datos de su clase</h3>
+ <p class="note" style="margin:0">Lo que deje vacío aparece entre [corchetes] en el prompt. Los ejemplos grises son solo una guía.</p>
+ ${T.f.map(([id,l,ph,type])=>type==='area'?`<label>${esc(l)}<textarea data-f="${id}" placeholder="${esc(ph)}"></textarea></label>`:`<label>${esc(l)}<input data-f="${id}" placeholder="${esc(ph)}" autocomplete="off"></label>`).join('')}
+ <div class="row"><button type="button" class="btn" data-a="ej">Rellenar con el ejemplo</button><button type="button" class="btn" data-a="clr">Limpiar</button></div>
+ </form>
+ <div class="out">
+ <div class="prompt" data-out aria-live="polite"></div>
+ <div class="row"><button class="btn pri" data-a="copy">Copiar prompt</button><a class="btn" data-a="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a><a class="btn" data-a="mail">Enviar por correo</a></div>
+ <p class="note" style="margin:0">Si el correo no se abre en su equipo, use “Copiar prompt” y péguelo en un mensaje.</p>
+ <div class="card"><h3>Lista de cotejo del resultado</h3><div class="chk">${T.chk.map((c,i)=>`<label><input type="checkbox">${esc(c)}</label>`).join('')}</div></div>
+ </div></div>`;}
+function bindGen(root){
+ const g=root.querySelector('.gen');if(!g)return;const k=g.dataset.tpl,T=TPL[k];
+ const ins=[...g.querySelectorAll('[data-f]')],out=g.querySelector('[data-out]');
+ const d=loadDraft(k);ins.forEach(i=>{if(d[i.dataset.f])i.value=d[i.dataset.f]});
+ const val=f=>{const i=ins.find(x=>x.dataset.f===f);return i?i.value.trim():''};
+ const label=f=>T.f.find(x=>x[0]===f)[1].toLowerCase();
+ const plain=()=>T.s.map(([c,t])=>t.replace(/\{(\w+)\}/g,(_,f)=>val(f)||'['+label(f)+']')).join('');
+ const draw=()=>{
+  out.innerHTML=T.s.map(([c,t])=>`<span class="s-${c}">`+esc(t).replace(/\{(\w+)\}/g,(_,f)=>val(f)?`<span class="fv">${esc(val(f))}</span>`:`<span class="ph">[${esc(label(f))}]</span>`)+'</span>').join('');
+  const p=plain();
+  g.querySelector('[data-a=wa]').href='https://wa.me/?text='+encodeURIComponent(p);
+  g.querySelector('[data-a=mail]').href='mailto:?subject='+encodeURIComponent('Prompt: '+T.n)+'&body='+encodeURIComponent(p);
+  const o={};ins.forEach(i=>o[i.dataset.f]=i.value);saveDraft(k,o);};
+ ins.forEach(i=>i.oninput=draw);
+ g.querySelector('[data-a=ej]').onclick=()=>{ins.forEach(i=>{const f=T.f.find(x=>x[0]===i.dataset.f);i.value=f[2].replace(/…$/,'')});draw()};
+ g.querySelector('[data-a=clr]').onclick=()=>{ins.forEach(i=>i.value='');draw()};
+ g.querySelector('[data-a=copy]').onclick=()=>copyText(plain());
+ draw();}
+
+/* ---------- MODULE RENDERERS ---------- */
+const R={};
+R.inicio=m=>`<div class="hero"><div class="main"><div class="logos"><img src="img/logo-ministerio.png" alt="Ministerio de Educación, Ciencia y Tecnología, Gobierno de El Salvador"><img src="img/logo-megatec.png" alt="MEGATEC La Unión"><img src="img/logo-itca.png" alt="ITCA-FEPADE"></div><h2>IA para docentes: el arte de pedir bien</h2><p>Cómo escribir prompts para planificar, crear contenido, preparar actividades interactivas, diseñar infografías y evaluar con rúbricas, con planes gratuitos de cualquier asistente.</p></div>
+<div class="how"><h3 style="font-size:20px">Cada bloque funciona igual</h3>
+<div class="step"><b>1</b><div><strong>Prompt de ejemplo</strong><p style="color:var(--body)">Toque cada color para ver qué hace cada parte.</p></div></div>
+<div class="step"><b>2</b><div><strong>Resultado</strong><p style="color:var(--body)">Lo que respondió la IA, con demostraciones que se pueden usar.</p></div></div>
+<div class="step"><b>3</b><div><strong>Su plantilla</strong><p style="color:var(--body)">Llene los campos entre [corchetes], copie el prompt y envíelo.</p></div></div></div></div>
+<h3 style="font-size:22px;margin-bottom:12px">Ruta de la sesión</h3>
+<div class="grid g3 route">${[['resultados','red','Bloque 1','Planificación','Resultados de aprendizaje y plan de clase.'],['contenido','blue','Bloque 2','Contenido','Del prompt vago al prompt completo.'],['cuestionario','teal','Bloque 3','Interactividad','Cuestionarios con retroalimentación inmediata.'],['infografia','purple','Bloque 4','Infografías','Antes, durante y resultado final.'],['rubrica','ochre','Bloque 5','Evaluación','Rúbricas con descriptores observables.'],['generador','green','Taller','Generador de prompts','Su propio prompt, listo para copiar.']].map(([id,c,b,t,d])=>`<a href="#${id}" style="--k:${COL[c]}"><span>${b}</span><strong>${t}</strong><em>${d}</em></a>`).join('')}</div>`;
+
+R.prompt=m=>{
+ const P=[['r','Rol (opcional)','Actúa como docente con experiencia en educación ambiental.','red'],['t','Tarea','Diseña un plan de clase de 90 minutos sobre la contaminación por plásticos.','blue'],['c','Contexto','Es para 30 estudiantes de primer año, en un aula con proyector; no todos tienen internet.','teal'],['f','Formato','Incluye un resultado de aprendizaje, inicio, desarrollo y cierre con tiempos. Entrégalo en una tabla.','ochre'],['x','Extra: verificación','No inventes cifras; si hace falta un dato, escribe DATO A VERIFICAR.','green']];
+ return head(m,'Active y desactive las piezas para ver cómo cambia el prompt. Tarea, contexto y formato son las que más mejoran la respuesta.')+
+ `<div class="builder"><div class="tog">${P.map(([k,l,t,c],i)=>`<label style="--k:${COL[c]}"><input type="checkbox" data-p="${i}" ${k==='t'?'checked':''}><span><b>${l}</b><small>${esc(t)}</small></span></label>`).join('')}</div>
+ <div><div class="prompt" id="bOut" aria-live="polite"></div><div class="meter"><div class="track"><i id="bBar"></i></div><p id="bMsg" style="color:var(--body)"></p></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>Prompt vago</h3><p>“Hazme una clase sobre plásticos.” La IA inventa el nivel, la duración y el formato.</p></div><div class="card"><h3>Prompt completo</h3><p>Con tarea, contexto y formato, la primera respuesta ya se parece a lo que usted necesita.</p></div></div></div></div>`;};
+R.prompt.bind=root=>{
+ const P=[['r','Actúa como docente con experiencia en educación ambiental. '],['t','Diseña un plan de clase de 90 minutos sobre la contaminación por plásticos. '],['c','Es para 30 estudiantes de primer año, en un aula con proyector; no todos tienen internet. '],['f','Incluye un resultado de aprendizaje, inicio, desarrollo y cierre con tiempos. Entrégalo en una tabla. '],['x','No inventes cifras; si hace falta un dato, escribe DATO A VERIFICAR.']];
+ const W=[1,3,3,3,1];
+ const draw=()=>{const on=[...root.querySelectorAll('[data-p]')].map(i=>i.checked);
+  const out=P.filter((_,i)=>on[i]);
+  root.querySelector('#bOut').innerHTML=out.length?out.map(([k,t])=>`<span class="s-${k==='x'?'x':k}">${esc(t)}</span>`).join(''):'<span class="s-x">(Prompt vacío: active al menos la tarea.)</span>';
+  const sc=on.reduce((a,v,i)=>a+(v?W[i]:0),0),pct=Math.round(sc/11*100);
+  const bar=root.querySelector('#bBar');bar.style.width=pct+'%';bar.style.background=pct<40?COL.red:pct<75?COL.ochre:COL.green;
+  root.querySelector('#bMsg').textContent=!on[1]?'Sin tarea, la IA no sabe qué hacer: es la pieza indispensable.':pct<40?'Nivel de detalle bajo: la IA tendrá que adivinar casi todo.':pct<75?'Va mejorando: agregue contexto o formato para acercarse a lo que necesita.':'Prompt completo: tarea, contexto y formato claros.';};
+ root.querySelectorAll('[data-p]').forEach(i=>i.onchange=draw);draw();};
+
+R.evidencia=m=>{
+ const E=[['Dar una tarea clara, con verbo de acción, mejora la respuesta.','si','Sí. Google, OpenAI y Anthropic coinciden: la tarea es la pieza central.'],['Agregar contexto (estudiantes, nivel, tiempo, recursos) ayuda.','si','Sí. Sin contexto, la IA inventa un escenario genérico.'],['Pedir un formato (tabla, extensión) mejora el resultado.','si','Sí. Todas las guías oficiales lo recomiendan.'],['Decirle “actúa como experto” la vuelve más exacta.','no','No de forma consistente. En seis modelos, los roles de experto no mejoraron la exactitud (Wharton, 2025).'],['“Piensa paso a paso” siempre mejora la respuesta.','mid','Depende. Aporta poco en modelos con razonamiento y aumenta el tiempo de respuesta (Wharton, 2025).'],['Ser cortés garantiza mejores respuestas.','mid','No hay garantía: a veces ayuda y a veces no (Wharton, 2025).'],['La primera respuesta es la definitiva.','no','No. La primera respuesta es un borrador: se mejora en el mismo chat.'],['La IA puede inventar datos con total seguridad.','si','Sí. Por eso se verifica todo antes de usarlo con estudiantes.']];
+ return head(m,'¿Mito o realidad? Pida al grupo que vote y luego revele la respuesta. Los estudios citados miden exactitud en preguntas de opción múltiple: son indicios, no reglas absolutas.')+
+ `<div class="grid g2">${E.map(([q,v,a],i)=>`<div class="flip"><p class="q">${esc(q)}</p><div class="row"><button class="btn" data-rev="${i}" aria-expanded="false">Revelar respuesta</button></div><p class="ans ${v}" id="ans${i}" hidden><b>${v==='si'?'Realidad.':v==='no'?'Mito.':'Depende.'}</b> ${esc(a)}</p></div>`).join('')}</div>`;};
+R.evidencia.bind=root=>root.querySelectorAll('[data-rev]').forEach(b=>b.onclick=()=>{const a=root.querySelector('#ans'+b.dataset.rev);a.hidden=!a.hidden;b.setAttribute('aria-expanded',!a.hidden);b.textContent=a.hidden?'Revelar respuesta':'Ocultar'});
+
+R.resultados=m=>tabbed(m,'Fórmula: verbo + objeto + condición + finalidad. Un resultado de aprendizaje describe lo que el estudiante hará, con qué y para qué.',[
+['Prompt de ejemplo',promptBox(exPrompt('ra'))],
+['Resultado',`<div class="res" style="--k:${COL.red}"><span class="lbl">Toque cada pieza de la fórmula</span>
+<div class="formula">${[['v','Verbo','#B00020'],['o','Objeto','#1E4E8C'],['c','Condición','#0F766E'],['f','Finalidad','#8A5A00']].map(([k,l,col])=>`<button data-fp="${k}" style="--k:${col}" aria-pressed="false">${l}</button>`).join('')}</div>
+<p class="sent"><b>Resultado 1 (aplicar):</b> <mark data-m="v" style="--k:#B00020">Clasificar</mark> <mark data-m="o" style="--k:#1E4E8C">los residuos sólidos de una muestra recolectada en el campus</mark>, <mark data-m="c" style="--k:#0F766E">trabajando en equipo con una hoja de registro y una balanza</mark>, <mark data-m="f" style="--k:#8A5A00">para determinar qué tipo de residuo predomina en el entorno de la institución</mark>.</p>
+<p class="sent"><b>Resultado 2 (crear):</b> <mark data-m="v" style="--k:#B00020">Proponer</mark> <mark data-m="o" style="--k:#1E4E8C">dos acciones de reducción o manejo de residuos sólidos</mark>, <mark data-m="c" style="--k:#0F766E">con base en los datos de la clasificación y presentadas en una ficha de propuesta</mark>, <mark data-m="f" style="--k:#8A5A00">para disminuir la generación de basura en el campus</mark>.</p></div>
+<div class="scroll" style="margin-top:16px"><table class="stack"><thead><tr><th>Resultado</th><th>Evidencia de aprendizaje</th></tr></thead><tbody><tr><td>1 · Clasificar</td><td>Hoja de registro completa: tipo de residuo, peso y porcentaje de cada categoría.</td></tr><tr><td>2 · Proponer</td><td>Ficha con el problema detectado, las dos acciones, los responsables y un indicador.</td></tr></tbody></table></div>
+<p class="note">Resultado generado con IA para la capacitación; otra herramienta redactará distinto.</p>`],
+['Su plantilla',genHTML('ra')]]);
+R.resultados.bind=root=>{bindPrompt(root,exPrompt('ra'));root.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';root.querySelectorAll('[data-fp]').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',on);root.querySelectorAll('mark').forEach(mk=>mk.classList.toggle('on',on&&mk.dataset.m===b.dataset.fp))});bindGen(root)};
+
+R.plan=m=>tabbed(m,'Del resultado de aprendizaje a una secuencia con tiempos. Si el plan es claro, todo lo demás sale alineado.',[
+['Prompt de ejemplo',promptBox(exPrompt('plan'))],
+['Resultado',`<div class="res"><span class="lbl">Resultado (extracto)</span><p><b>Resultado de aprendizaje:</b> proponer tres acciones para reducir el uso de plásticos en su casa o institución.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Momento</th><th>Tiempo</th><th>Actividad</th><th>Recursos</th></tr></thead><tbody>
+<tr><td>Inicio</td><td>15 min</td><td>Pregunta detonante: ¿cuántos objetos de plástico ha usado desde que se levantó hoy?</td><td>Pizarra</td></tr>
+<tr><td>Desarrollo</td><td>60 min</td><td>Explicación del recorrido de una botella; en equipos clasifican residuos y aplican las 3R.</td><td>Proyector, residuos limpios</td></tr>
+<tr><td>Cierre</td><td>15 min</td><td>Ticket de salida: tres acciones concretas para usar menos plástico.</td><td>Hoja impresa</td></tr></tbody></table></div>
+<p class="callout">Revise siempre que los tiempos sumen la duración real: 15 + 60 + 15 = 90 minutos.</p></div><p class="note">Resultado ilustrativo; la redacción cambia según la herramienta.</p>`],
+['Su plantilla',genHTML('plan')]]);
+R.plan.bind=root=>{bindPrompt(root,exPrompt('plan'));bindGen(root)};
+
+R.contenido=m=>tabbed(m,'La diferencia no está en la herramienta, sino en la instrucción. Compare ambos prompts y sus resultados.',[
+['Comparar prompts',`<div class="vs"><div class="res"><span class="lbl" style="color:var(--muted)">Prompt vago</span><div class="prompt" style="background:#4B5563">Explica qué son los microplásticos.</div><span class="lbl" style="color:var(--muted)">Resultado típico</span><p style="color:var(--body)">Una definición correcta pero técnica: “polímeros”, “degradación”, quizá cifras sin fuente, y nada que conecte con la vida de los estudiantes.</p></div>
+<div class="res"><span class="lbl">Prompt completo</span>${promptBox([['r','Actúa como docente que explica a estudiantes de primer año.'],['t',' Explica qué son los microplásticos'],['c',' con una comparación de la vida diaria y un ejemplo de cómo llegan al mar desde una comunidad costera.'],['f',' Termina con una pregunta de comprobación. Máximo 150 palabras, sin cifras.']])}<span class="lbl">Resultado (extracto)</span><p>“Imagine una bolsa plástica que se rompe en pedazos cada vez más pequeños, como una galleta que se desmorona… La basura que cae a una quebrada llega al río y, después, al mar.”</p><p><b>Pregunta:</b> ¿por qué es tan difícil sacar los microplásticos del agua?</p></div></div>`],
+['Técnicas para mejorar',`<div class="grid g3">${[['Pida que le pregunte','“Antes de responder, hazme 3 preguntas sobre mi grupo.”'],['Dé un modelo','“Usa este formato como ejemplo: …”'],['Itere','“Más breve.” “Sube la dificultad.” “Cambia el ejemplo a un contexto agrícola.”'],['Divida la tarea','Primero el resultado de aprendizaje, luego las actividades, al final la evaluación.'],['Pida una autorrevisión','“Señala qué datos de tu respuesta debo verificar.”'],['Pegue su material','La IA trabaja mejor con su programa o guía que adivinando.']].map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${esc(d)}</p><div class="row" style="margin-top:10px"><button class="btn" data-cp="${esc(d.replace(/[“”]/g,''))}">Copiar frase</button></div></div>`).join('')}</div>`],
+['Su plantilla',genHTML('general')]]);
+R.contenido.bind=root=>{root.querySelectorAll('.res').forEach(r=>{if(r.querySelector('.seg'))bindPrompt(r,[['','Actúa como docente que explica a estudiantes de primer año. Explica qué son los microplásticos con una comparación de la vida diaria y un ejemplo de cómo llegan al mar desde una comunidad costera. Termina con una pregunta de comprobación. Máximo 150 palabras, sin cifras.']])});root.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>copyText(b.dataset.cp));bindGen(root)};
+
+const QZ=[
+['A','¿Qué significa separar los residuos “en la fuente”?','Recordar',[['Clasificarlos en el lugar donde se generan.',1,'Exacto: es el primer paso para poder aprovecharlos.'],['Clasificarlos al llegar al relleno sanitario.',0,'Allí ya llegan mezclados y contaminados entre sí.'],['Quemarlos antes de sacarlos de casa.',0,'Quemar no es separar y además contamina el aire.'],['Enterrarlos cerca de donde se producen.',0,'Enterrar no clasifica nada y puede contaminar el suelo.']]],
+['A','¿Por qué un botadero a cielo abierto puede contaminar el agua subterránea?','Comprender',[['Porque atrae moscas y aves.',0,'Es un problema sanitario, pero no explica cómo se contamina el agua.'],['Porque genera lixiviados que se filtran en el suelo.',1,'Correcto: ese líquido arrastra contaminantes hacia el agua.'],['Porque ocupa grandes extensiones de terreno.',0,'El espacio no es lo que contamina el agua.'],['Porque el sol evapora los residuos.',0,'Los residuos sólidos no se evaporan; el problema es el líquido que se filtra.']]],
+['A','Una pila usada de control remoto, ¿en qué categoría se separa?','Aplicar',[['Orgánico.',0,'Las pilas no se descomponen de forma natural.'],['Inorgánico reciclable común.',0,'Aunque tiene metal, no va con latas ni vidrio.'],['Basura común.',0,'Mezclada con otros residuos puede liberar sustancias tóxicas.'],['Peligroso o especial.',1,'Correcto: contiene sustancias que requieren manejo especial.']]],
+['A','En el campus predominan vasos y platos desechables. ¿Qué acción tiene mayor prioridad según las 3R?','Analizar',[['Reciclar los vasos y platos.',0,'Ayuda, pero reciclar es la última de las 3R en prioridad.'],['Reducir su uso con recipientes reutilizables.',1,'Correcto: reducir evita que el residuo se genere.'],['Cambiar los basureros de lugar.',0,'No disminuye la cantidad de residuos.'],['Quemarlos para reducir su volumen.',0,'Quemar contamina el aire y deja cenizas tóxicas.']]],
+['B','¿Cuáles residuos pueden aprovecharse mediante compostaje? (Seleccione todas las que apliquen)','Aplicar',[['Cáscaras de frutas.',1,'Correcto: son residuos orgánicos.'],['Bolsa plástica.',0,'Es inorgánica; no se descompone en el compost.'],['Hojas secas.',1,'Correcto: son materia orgánica.'],['Lata de aluminio.',0,'Es un inorgánico reciclable, no compostable.']]],
+['B','¿Qué consecuencias tiene quemar basura? (Seleccione todas las que apliquen)','Analizar',[['Elimina los residuos sin dejar contaminación.',0,'Falso: deja cenizas y contamina el aire.'],['Afecta la salud respiratoria.',1,'Correcto: el humo contiene contaminantes que se respiran.'],['Deja cenizas con sustancias tóxicas.',1,'Correcto: las cenizas también son un residuo contaminante.'],['Es una forma segura de reducir la basura en casa.',0,'No es segura, por los efectos en la salud y el aire.']]]];
+R.cuestionario=m=>tabbed(m,'La IA redacta las preguntas; la plataforma solo se usa para aplicarlas. Pruebe el cuestionario como lo vivirán sus estudiantes.',[
+['Prompt de ejemplo',promptBox(exPrompt('quiz'))+`<p class="note">En el ejemplo se pegó el contenido real de la clase: así la IA no inventa datos.</p>`],
+['Resultado: juéguelo',`<div class="res quiz" id="qz"></div><p class="note">Preguntas generadas con IA y revisadas. Las de varias respuestas solo funcionan en Google Forms.</p>
+<h3 style="margin:20px 0 10px;font-size:20px">¿Dónde aplicarlo? (planes gratuitos, revisado el 13/12/2026)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Herramienta</th><th>Participantes</th><th>¿Varias correctas?</th><th>Mejor para</th></tr></thead><tbody>
+<tr><td><b>Kahoot</b></td><td>Hasta 10 por juego, según su página de precios para educación superior</td><td>No: es de pago</td><td>Concurso por equipos</td></tr>
+<tr><td><b>Google Forms</b></td><td>Todo el grupo</td><td>Sí, con casillas</td><td>Nota individual al enviar</td></tr>
+<tr><td><b>Gemini Canvas</b></td><td>Quien abra el enlace</td><td>Según lo que genere la IA</td><td>Práctica autónoma (mayores de 18)</td></tr></tbody></table></div>
+<div class="grid g2" style="margin-top:18px;align-items:center"><img src="img/lienzo.png" alt="Pantalla de una presentación interactiva sobre las 3R con una pregunta, la opción Reducir marcada como correcta y botones Anterior y Siguiente" style="width:100%;height:auto;border-radius:12px;border:1px solid var(--line)"><div><h3 style="font-size:19px">Otra opción: modo lienzo</h3><p style="color:var(--body)">Algunos asistentes crean una presentación con preguntas y retroalimentación al hacer clic. Pantalla recreada para la capacitación; cada asistente la diseña distinto. Pruébela antes en el proyector y en un celular.</p></div></div>`],
+['Su plantilla',genHTML('quiz')]]);
+R.cuestionario.bind=root=>{bindPrompt(root,exPrompt('quiz'));bindGen(root);
+ let i=0,score=0,sel=new Set(),done=false;const box=root.querySelector('#qz');
+ const draw=()=>{if(i>=QZ.length){box.innerHTML=`<h3>Resultado: ${score} de ${QZ.length} preguntas correctas</h3><p style="color:var(--body)">Así de inmediata es la retroalimentación que pueden recibir sus estudiantes.</p><div class="row"><button class="btn pri" id="qr">Volver a jugar</button></div>`;box.querySelector('#qr').onclick=()=>{i=0;score=0;sel.clear();done=false;draw()};return}
+  const [blk,q,lvl,ops]=QZ[i],multi=blk==='B';
+  box.innerHTML=`<div class="meta"><span>Pregunta ${i+1} de ${QZ.length} · ${multi?'Varias correctas':'Una correcta'}</span><span>Nivel: ${lvl} · Puntaje: ${score}</span></div><h3>${esc(q)}</h3>
+  <div class="grid" style="gap:10px">${ops.map(([t,ok,fb],j)=>{const cls=done?(ok?'good':(sel.has(j)?'bad':'')):'';return `<button class="opt ${cls}" data-o="${j}" aria-pressed="${sel.has(j)}" ${done?'disabled':''}><span class="k">${'ABCD'[j]})</span><span>${esc(t)}${done&&(ok||sel.has(j))?`<span class="fb"><b>${ok?'Correcta.':'Incorrecta.'}</b> ${esc(fb)}</span>`:''}</span></button>`}).join('')}</div>
+  <div class="row">${done?`<button class="btn pri" id="qn">${i+1<QZ.length?'Siguiente pregunta':'Ver resultado'}</button>`:multi?`<button class="btn pri" id="qc" ${sel.size?'':'disabled'}>Comprobar</button>`:''}</div>`;
+  box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;if(multi){sel.has(j)?sel.delete(j):sel.add(j);draw()}else{sel=new Set([j]);check()}});
+  const qc=box.querySelector('#qc');if(qc)qc.onclick=check;const qn=box.querySelector('#qn');if(qn)qn.onclick=()=>{i++;sel.clear();done=false;draw()};};
+ const check=()=>{const ops=QZ[i][3];const good=ops.every(([,ok],j)=>!!ok===sel.has(j));if(good)score++;done=true;draw()};
+ draw();};
+
+R.infografia=m=>tabbed(m,'Primero el contenido, después el diseño. Toda infografía se ordena en tres etapas: antes, durante y resultado final.',[
+['Prompt de ejemplo',promptBox(exPrompt('info'))+`<p class="note">Prompt original del que partimos: “Como diseñador gráfico educativo, prepara el contenido de una infografía vertical sobre cómo reducir la basura plástica en casa para estudiantes y sus familias. Dame un título de máximo 7 palabras, 5 bloques con subtítulo y una frase de máximo 15 palabras, un icono sugerido por bloque y una paleta de 3 colores. Tabla.” Lo mejoramos con tres etapas fijas, público, uso, verificación de datos y colores listos para copiar.</p>`],
+['Resultado',`<div class="stage3"><img src="img/infografia.png" alt="Infografía vertical “Menos plástico en casa, más futuro” en tres etapas: antes (así estamos), durante (lo que hacemos) y resultado final (lo que logramos), con íconos y el llamado a la acción “Empecemos con un cambio esta semana”.">
+<div class="res"><span class="lbl">Revele la infografía por etapas, como en clase</span><div class="row">${[['a','1 · Antes','red'],['d','2 · Durante','blue'],['r','3 · Resultado final','green'],['all','Ver todo','purple']].map(([k,l,c])=>`<button class="btn" data-et="${k}" style="border-color:${COL[c]}">${l}</button>`).join('')}</div>
+${[['a','Antes · Así estamos','red',['Compramos bebidas y comida en envases de un solo uso.','Bolsas, pajillas y desechables se tiran después de usarlos una vez.','El plástico tarda muchos años en degradarse y se acumula en ríos y mares.']],['d','Durante · Lo que hacemos','blue',['Llevar una bolsa reutilizable al mercado y al supermercado.','Usar botella y recipientes reutilizables para el agua y la comida.','Preferir productos a granel o en envases grandes.','Separar el plástico limpio y seco para el reciclaje.']],['r','Resultado final · Lo que logramos','green',['Menos bolsas de basura cada semana.','Ahorro al dejar de comprar desechables.','Menos plástico en calles, ríos y mares.','Una familia que da el ejemplo en casa.']]].map(([k,t,c,L])=>`<div class="etapa" data-e="${k}" style="--k:${COL[c]}"><h4>${t}</h4><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+<p class="note" style="margin:0">Paleta del ejemplo: rojo #B42318 (antes), azul #1E5AA8 (durante), verde #15803D (resultado). Diseño: <a href="https://claude.ai/artifact/D4t2RaxywCbc6KfBXK1VSf">versión editable en el lienzo de diseño</a>.</p></div></div>
+<div class="grid g3" style="margin-top:18px">${[['Canva (plan gratuito)','Plantilla de infografía + los textos de la tabla. Canva Educación es gratis solo para primaria y secundaria.'],['Napkin AI','Convierte texto ordenado en diagramas; su plan gratuito pone marca de agua, según reseñas recientes.'],['Generadores de imágenes','Solo para ilustraciones sin texto: suelen escribir mal palabras y tildes.']].map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`],
+['Su plantilla',genHTML('info')]]);
+R.infografia.bind=root=>{bindPrompt(root,exPrompt('info'));bindGen(root);
+ const set=k=>root.querySelectorAll('.etapa').forEach(e=>e.classList.toggle('on',k==='all'||e.dataset.e===k));
+ root.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>set(b.dataset.et));set('all');};
+
+const RB=[['Dominio del tema',['Explica el problema, al menos dos causas y dos consecuencias en la comunidad, con datos de su investigación. Cita dos o más fuentes.','Explica el problema, al menos dos causas y dos consecuencias, con datos de su investigación. Cita una fuente.','Explica el problema con una sola causa o una sola consecuencia. Usa datos generales sin citar fuentes.','Menciona el problema sin explicar causas ni consecuencias, o presenta información incorrecta.']],
+['Organización',['Introducción, desarrollo y cierre con propuesta de solución. Sigue el orden anunciado. Termina en 10 minutos (± 1).','Presenta las tres partes y la propuesta. Un cambio de orden o una idea repetida. Se excede hasta 2 minutos.','Falta una de las tres partes o la propuesta. Dos o más ideas fuera de orden. Se excede más de 2 minutos.','No se distinguen introducción, desarrollo ni cierre, y no presenta propuesta de solución.']],
+['Recursos visuales',['Todo se lee desde el fondo del aula; máximo 6 líneas por diapositiva; imágenes con fuente; sin errores ortográficos.','Todo se lee desde el fondo; hasta una diapositiva con más de 6 líneas o hasta 2 errores ortográficos.','Partes que no se leen desde el fondo o con más de 6 líneas; imágenes sin fuente o 3 a 4 errores.','No usa recursos visuales, no se relacionan con el tema o tienen 5 o más errores ortográficos.']],
+['Respuesta a preguntas',['Responde correctamente las 3 preguntas con datos de su investigación; si no sabe algo, lo reconoce y propone cómo averiguarlo.','Responde correctamente 2 de las 3 preguntas con datos de su investigación.','Responde correctamente 1 de las 3 preguntas, o responde sin relacionarlo con su investigación.','No responde correctamente ninguna pregunta, o las respuestas no se relacionan con lo preguntado.']]];
+R.rubrica=m=>tabbed(m,'Criterios claros, niveles que se distinguen y descriptores que se pueden observar: “cita dos fuentes”, no “excelente uso de fuentes”.',[
+['Prompt de ejemplo',promptBox(exPrompt('rub'))+`<p class="note">Prompt original: “Actúa como especialista en evaluación por competencias. Crea una rúbrica analítica para evaluar la exposición oral de un proyecto sobre un problema ambiental de la comunidad, de estudiantes de primer año. Criterios: dominio del tema, organización, recursos visuales y respuesta a preguntas. Niveles: Excelente (4), Muy bueno (3), Bueno (2), Necesita mejorar (1); total 16 puntos. Descriptores observables. Tabla.” Le agregamos datos medibles, palabras prohibidas, niveles paralelos y la conversión a nota.</p>`],
+['Resultado: califique',`<div class="res"><span class="lbl" style="color:var(--ochre)">Toque un nivel por criterio y vea la nota calculada</span>
+<div class="scroll"><table class="rub stack"><thead><tr><th>Criterio</th><th>Excelente (4)</th><th>Muy bueno (3)</th><th>Bueno (2)</th><th>Necesita mejorar (1)</th></tr></thead><tbody>
+${RB.map(([c,L],i)=>`<tr><td><b>${c}</b></td>${L.map((d,j)=>`<td><button data-r="${i}" data-l="${4-j}" aria-pressed="false">${d}</button></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="score"><span class="big" id="rTot">0 / 16</span><span id="rMsg" style="color:var(--body)">Seleccione un nivel en cada criterio.</span><button class="btn" id="rClr">Reiniciar</button></div></div><p class="note">Rúbrica generada con IA y revisada. Nota de 0 a 10 = puntos ÷ 16 × 10.</p>`],
+['Su plantilla',genHTML('rub')]]);
+R.rubrica.bind=root=>{bindPrompt(root,exPrompt('rub'));bindGen(root);
+ const v=[0,0,0,0];
+ const draw=()=>{root.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',v[b.dataset.r]==b.dataset.l));const t=v.reduce((a,b)=>a+b,0),n=v.filter(Boolean).length;
+  root.querySelector('#rTot').textContent=t+' / 16';
+  root.querySelector('#rMsg').textContent=n<4?`Faltan ${4-n} criterio(s) por calificar.`:`Nota: ${t} ÷ 16 × 10 = ${(t/16*10).toFixed(1)}`;};
+ root.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{v[b.dataset.r]=+b.dataset.l;draw()});
+ root.querySelector('#rClr').onclick=()=>{v.fill(0);draw()};draw();};
+
+R.generador=m=>head(m,'Elija qué quiere crear, escriba los datos de su clase y copie el prompt listo. Lo que deje vacío queda entre [corchetes] para completarlo después. Sus datos se guardan solo en este navegador.')+
+ `<div class="pick" role="group" aria-label="Tipo de prompt">${Object.entries(TPL).map(([k,T],i)=>`<button data-g="${k}" style="--k:${COL[T.c]}" aria-pressed="${i===0}">${esc(T.n)}</button>`).join('')}</div><div id="genBox"></div>`;
+R.generador.bind=root=>{const show=k=>{root.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===k));const box=root.querySelector('#genBox');box.innerHTML=genHTML(k);bindGen(box)};
+ root.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>show(b.dataset.g));show('ra');};
+
+R.cierre=m=>head(m,'La IA redacta en segundos; el criterio pedagógico sigue siendo nuestro.')+
+ `<div class="grid g3">${[['Verifique','Datos, cálculos, citas y respuestas correctas antes de usarlos.'],['Proteja','No ingrese nombres, notas ni datos personales de estudiantes.'],['Adapte','Ajuste al programa oficial, al nivel y al contexto local.'],['Sea transparente','Comunique cuándo un material fue elaborado con apoyo de IA.'],['Conserve el criterio','La decisión final sobre qué enseñar y cómo evaluar es suya.'],['Siga practicando','Use el generador con su próxima clase y mejore con dos pedidos de seguimiento.']].map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
+<p class="note">Referencia: UNESCO, Marco de competencias en IA para docentes (2024): 15 competencias en cinco dimensiones y tres niveles (adquirir, profundizar, crear).</p>
+<h3 style="font-size:22px;margin:26px 0 12px">Fuentes consultadas</h3>
+<div class="card"><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--body)">${[['Google. Prompting guide 101 (Gemini para Workspace).','https://workspace.google.com/resources/ai/writing-effective-prompts'],['OpenAI Academy. Write Better Prompts – Teachers (2026).','https://academy.openai.com/public/clubs/k-12-education-aacga/blogs/write-better-prompts-teachers-2026-05-28'],['Anthropic. Best practices for prompt engineering (2025).','https://claude.com/resources/articles/best-practices-for-prompt-engineering'],['Wharton Generative AI Labs. Prompting Science Report 4: Expert personas (2025).','https://papers.ssrn.com/abstract=5879722'],['Wharton Generative AI Labs. Prompting Science Report 2: Chain of thought (2025).','https://arxiv.org/abs/2506.07142'],['Wharton Generative AI Labs. Prompting Science Report 1 (2025).','https://arxiv.org/abs/2503.04818'],['Joshi et al. CRAFT Prompt Generation Framework for Teachers, SIGCSE 2026.','https://scholars.uky.edu/en/publications/craft-prompt-generation-framework-for-teachers/'],['Kahoot. Precios para educación superior.','https://kahoot.com/register/pricing-higher-ed/'],['Google. Crear y calificar cuestionarios con Google Forms.','https://support.google.com/docs/answer/7032287?hl=es'],['Google Workspace Updates. Cuestionarios en Gemini Canvas (2025).','https://workspaceupdates.googleblog.com/2025/05/gemini-canvas-quizzes.html'],['Brookhart, S. M. (2018). Appropriate criteria: Key to effective rubrics.','https://www.frontiersin.org/articles/10.3389/feduc.2018.00022/full'],['Jonsson, Panadero et al. (2025). Using rubrics for formative purposes.','https://deustoteka.deusto.es/items/e382f19f-3011-49b0-8b71-5d578bb63aa1']].map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div>
+<p class="note">Consultadas entre noviembre y diciembre de 2026. Las funciones y los planes gratuitos de las herramientas cambian con frecuencia.</p>`;
+
+/* ---------- ROUTER ---------- */
+let cur=0;
+function nav(){let g='';$('#nav').innerHTML=MODS.map((m,i)=>{const h=m.grp!==g?`<span class="grp">${esc(m.grp)}</span>`:'';g=m.grp;return h+`<a href="#${m.id}" style="--dot:${COL[m.c]}" ${i===cur?'aria-current="page"':''}><i></i>${esc(m.t)}</a>`}).join('')}
+function go(id,focus){
+ const i=Math.max(0,MODS.findIndex(m=>m.id===id));cur=i;const m=MODS[i];
+ document.documentElement.style.setProperty('--c',COL[m.c]);
+ const st=$('#stage');st.innerHTML=R[m.id](m);
+ if(R[m.id].bind)R[m.id].bind(st);
+ if(st.querySelector('[role=tablist]'))bindTabs(st);
+ nav();$('#prev').disabled=i===0;$('#next').disabled=i===MODS.length-1;
+ $('#prog').style.width=((i+1)/MODS.length*100)+'%';$('#plbl').textContent=`${i+1} de ${MODS.length} · ${m.t}`;
+ $('#noteTxt').textContent=NOTES[m.id]||'';
+ const a=$('#nav a[aria-current]');if(a)a.scrollIntoView({block:'nearest',inline:'nearest'});
+ if(focus){window.scrollTo({top:0});st.focus({preventScroll:true})}}
+function fromHash(f){const h=location.hash.slice(1);go(MODS.some(m=>m.id===h)?h:'inicio',f)}
+window.addEventListener('hashchange',()=>fromHash(true));
+$('#prev').onclick=()=>{if(cur>0)location.hash=MODS[cur-1].id};
+$('#next').onclick=()=>{if(cur<MODS.length-1)location.hash=MODS[cur+1].id};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[role=tab]'))return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+const setMenu=open=>{$('.wrap').classList.toggle('closed',!open);$('#menuBtn').setAttribute('aria-expanded',open);$('#menuLbl').textContent=open?'Ocultar menú':'Mostrar menú';try{localStorage.setItem('iadoc-menu',open?'1':'0')}catch(e){}};
+$('#menuBtn').onclick=()=>setMenu($('.wrap').classList.contains('closed'));
+let menuOpen=true;try{menuOpen=localStorage.getItem('iadoc-menu')!=='0'}catch(e){}setMenu(menuOpen);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='m'||e.key==='M')$('#menuBtn').click()});
+$('#notesBtn').onclick=()=>{const n=$('#notes'),o=n.hidden;n.hidden=!o;$('#notesBtn').setAttribute('aria-pressed',o)};
+fromHash(false);
+}
+</script>
+</body>
+</html>
